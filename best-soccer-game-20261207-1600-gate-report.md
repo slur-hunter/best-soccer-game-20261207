@@ -3,8 +3,11 @@
 **Entry:** best-soccer-game-20261207-1600 — $100 USDC, 50 paid places (1st $20).
 **Game:** MERPATI BAY CUP — original 5-a-side street soccer, Merpati Bay (blue) vs
 Kestrel Rovers (red), 90 minutes compressed to 180 real seconds.
-**Version:** v9 (FINAL — no v10). **Local commit:** `9b8dc1622fe8b720b321c21f4d3347d414f693e0`
-(short `9b8dc16`). **Dossier sha:** `4de66528843f5a3104a1bc58da10e1eeabaa5261c91e85773fa1a27402ed3aff`
+**Version:** v9 (FINAL — no v10). **Code commit:** `9b8dc1622fe8b720b321c21f4d3347d414f693e0`
+(short `9b8dc16`). **Submit commit:** HEAD `48d7b1a3370275898bc5af8cc4ddd518a1f4fbfa`
+(short `48d7b1a`) — the code commit plus this gate report; game/ + screenshots/ are
+identical to `9b8dc16`, so the dossier sha below is the same for both. Submit HEAD.
+**Dossier sha:** `4de66528843f5a3104a1bc58da10e1eeabaa5261c91e85773fa1a27402ed3aff`
 (896,601 bytes; byte-identical across two local runs and the grader-style run).
 **Repo:** `~/workspace/build-30nov/best-soccer-game-20261207/` (local git repo; NOT pushed,
 NOT submitted — the parent submits). **Date:** 7 Dec 2026. **Round-1 cutoff:** Tue 8 Dec
