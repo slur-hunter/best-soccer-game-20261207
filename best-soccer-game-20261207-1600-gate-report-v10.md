@@ -5,9 +5,9 @@
 Kestrel Rovers (red), 90 minutes compressed to 180 real seconds.
 **Version:** v10 (FIX iteration on unsubmitted v9). **Code commit:**
 `215cca691b81925392c3c5ccf1e71ecdec9ed4e0` (short `215cca6`).
-**Submit commit:** the commit adding this report (filled in by the follow-up
-commit below; game/ + screenshots/ are identical to `215cca6`, so the dossier
-sha below is the same for both). **Dossier sha:**
+**Submit commit:** `09d71e5e366bb134abcf181c75c6dcea5b16c35a` (short `09d71e5`) —
+the commit adding this report. Game/ + screenshots/ are identical to
+`215cca6`, so the dossier sha below is the same for both. Submit HEAD. **Dossier sha:**
 `c44b46ad9066556443a7a0b75252b0e9fe9b463710903c7db56f429c260030ba`
 (964,599 bytes; byte-identical across two local runs and the grader-style run).
 **Repo:** `~/workspace/build-30nov/best-soccer-game-20261207/` (local git repo; NOT pushed,
