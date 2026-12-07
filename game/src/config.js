@@ -87,4 +87,4 @@ export const FEEL = {
 export const CROWD = { attendance: 12480, capacity: 15000, baseNoise: 62 };
 
 // Wind + weather shown on the HUD.
-export const WEATHER = { label: 'CLEAR 27C', windKmh: 14, windDir: 'W->E' };
+export const WEATHER = { label: 'CLEAR 27C', windKmh: 14, windDir: 'W-E' };

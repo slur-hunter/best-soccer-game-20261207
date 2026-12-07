@@ -43,7 +43,7 @@ export function updateAI(state, dt) {
       const gy = PITCH.y + PITCH.h / 2;
       const tx = p.hx;
       const ty = gy + (state.ball.y - gy) * 0.42;
-      movePlayer(p, tx, ty, dt, false);
+      movePlayer(p, tx, ty, dt, false, state.staminaFrozen);
       continue;
     }
 
@@ -64,14 +64,14 @@ export function updateAI(state, dt) {
           const mate = forwardTeammate(state, p) ?? nearestTeammate(state, p);
           if (mate) { doPass(state, p, mate); p.passCd = 1.2; }
         } else {
-          movePlayer(p, gx, gy + (p.hy - (PITCH.y + PITCH.h / 2)) * 0.4, dt, false);
+          movePlayer(p, gx, gy + (p.hy - (PITCH.y + PITCH.h / 2)) * 0.4, dt, false, state.staminaFrozen);
         }
       } else {
         // Support run: push up into space ahead of the ball.
         const dir = p.team === 'home' ? 1 : -1;
         const tx = Math.min(PITCH.x + PITCH.w - 40, Math.max(PITCH.x + 40, state.ball.x + dir * 130));
         const ty = p.hy + (state.ball.y - p.hy) * 0.3;
-        movePlayer(p, tx, ty, dt, false);
+        movePlayer(p, tx, ty, dt, false, state.staminaFrozen);
       }
       continue;
     }
@@ -85,14 +85,14 @@ export function updateAI(state, dt) {
         .sort((a, b) => dist(a.px, a.py, carrier.px, carrier.py) - dist(b.px, b.py, carrier.px, carrier.py))
         .slice(0, 2);
       if (pressers.includes(p)) {
-        movePlayer(p, carrier.px, carrier.py, dt, p.stamina > 30);
+        movePlayer(p, carrier.px, carrier.py, dt, p.stamina > 30, state.staminaFrozen);
         tryTackle(state, p, carrier);
       } else {
         // Hold the line between the ball and our goal.
         const gx = goalXFor(p.team);
         const tx = p.hx + (carrier.px - p.hx) * 0.25 + (gx > PITCH.x + PITCH.w / 2 ? -30 : 30) * 0;
         const ty = p.hy + (carrier.py - p.hy) * 0.3;
-        movePlayer(p, tx, ty, dt, false);
+        movePlayer(p, tx, ty, dt, false, state.staminaFrozen);
       }
       continue;
     }
@@ -101,8 +101,8 @@ export function updateAI(state, dt) {
     const chasers = state.players
       .filter((q) => q.pos !== 'GK')
       .sort((a, b) => dist(a.px, a.py, state.ball.x, state.ball.y) - dist(b.px, b.py, state.ball.x, state.ball.y));
-    if (chasers[0] === p || chasers[1] === p) movePlayer(p, state.ball.x, state.ball.y, dt, p.stamina > 25);
-    else movePlayer(p, p.hx, p.hy, dt, false);
+    if (chasers[0] === p || chasers[1] === p) movePlayer(p, state.ball.x, state.ball.y, dt, p.stamina > 25, state.staminaFrozen);
+    else movePlayer(p, p.hx, p.hy, dt, false, state.staminaFrozen);
   }
 }
 

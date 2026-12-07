@@ -52,7 +52,7 @@ export function stepBall(state, dt) {
   return null;
 }
 
-export function movePlayer(p, tx, ty, dt, sprint) {
+export function movePlayer(p, tx, ty, dt, sprint, staminaFrozen) {
   const dx = tx - p.px, dy = ty - p.py;
   const d = Math.hypot(dx, dy);
   if (d < 2) { p.vx = 0; p.vy = 0; return; }
@@ -62,8 +62,14 @@ export function movePlayer(p, tx, ty, dt, sprint) {
   p.vy = (dy / d) * speed;
   p.px = clamp(p.px + p.vx * dt, PITCH.x + 10, PITCH.x + PITCH.w - 10);
   p.py = clamp(p.py + p.vy * dt, PITCH.y + 10, PITCH.y + PITCH.h - 10);
-  if (sprint) p.stamina = Math.max(0, p.stamina - FEEL.sprintDrain * dt);
-  else p.stamina = Math.min(100, p.stamina + FEEL.staminaRegen * dt);
+  // v4: staged shots freeze stamina (state.staminaFrozen) so the
+  // screenshot values are exactly the seeded ones — the +4/s regen was
+  // drifting them ±2 between frames with no on-screen explanation (v3
+  // critique consistency note). Movement/speed still use stamina.
+  if (!staminaFrozen) {
+    if (sprint) p.stamina = Math.max(0, p.stamina - FEEL.sprintDrain * dt);
+    else p.stamina = Math.min(100, p.stamina + FEEL.staminaRegen * dt);
+  }
 }
 
 // A tackle: defender within range of the carrier steals the ball.
@@ -113,7 +119,12 @@ export function doPass(state, from, to) {
   // feet, inside the 24 px trap radius, slower than the 420 trap cap.
   state.lastPasser = from;
   state.lastPassAt = state.clock;
-  state.passTarget = { x: to.px, y: to.py, t: 0.6, to };
+  // A frozen pass target (t > 100, set by a staged shot) is never
+  // overwritten by a live AI pass — the staged frame keeps its aim line
+  // and receiver ring for the screenshot.
+  if (!(state.passTarget && state.passTarget.t > 100)) {
+    state.passTarget = { x: to.px, y: to.py, t: 0.6, to };
+  }
   if (from.team === 'home') state.stats.passesHome += 1;
   else state.stats.passesAway += 1;
   return true;

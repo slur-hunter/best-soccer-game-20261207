@@ -53,10 +53,11 @@ export function newMatch(seed = 1) {
       passOkHome: 0, passOkAway: 0,
       foulsHome: 0, foulsAway: 0,
       cornersHome: 0, cornersAway: 0,
+      cardsYHome: 0, cardsYAway: 0, cardsRHome: 0, cardsRAway: 0,
       xgHome: 0, xgAway: 0,
       savesHome: 0, savesAway: 0,
     },
-    crowd: { noise: CROWD.baseNoise, wave: 0, chant: 'MER-PA-TI!' },
+    crowd: { noise: CROWD.baseNoise, wave: 0, chant: 'MER-PA-TI!', peak: CROWD.baseNoise },
     momentum: 0, // -100..100, + favours home
     goalBanner: 0, // seconds left of the GOAL! banner
     goalTimer: 0,
@@ -66,6 +67,11 @@ export function newMatch(seed = 1) {
     events: [], // {minute, text} match-event log
     shotPower: 0, // 0..100 while charging a shot
     shotCharging: false,
+    shotFrozen: false, // staged frame holds the shot meter on screen
+    staminaFrozen: false, // staged shots freeze stamina at seeded values
+    frozen: false, // staged frame holds the WHOLE sim (goal shot: the ball
+    // stays in the net and the players stay at formation — the 1s live
+    // window pulled SARI/ORIN into the GOAL banner, hiding 2 of 10 tokens)
     lastPasser: null,
     lastPassAt: 0,
     passTarget: null, // {x, y} of the aimed pass receiver

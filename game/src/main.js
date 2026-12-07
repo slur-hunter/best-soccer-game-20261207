@@ -98,8 +98,8 @@ function humanControl(dt) {
     const len = Math.hypot(mx, my);
     const tx = p.px + (mx / len) * 60;
     const ty = p.py + (my / len) * 60;
-    movePlayer(p, tx, ty, dt, input.sprint);
-  } else {
+    movePlayer(p, tx, ty, dt, input.sprint, state.staminaFrozen);
+  } else if (!state.staminaFrozen) {
     p.stamina = Math.min(100, p.stamina + 4 * dt);
   }
   // Pass: X, or click to pass toward the mouse.
@@ -129,8 +129,10 @@ function humanControl(dt) {
       pushCommentary(state, `${matchMinute(state)}' ${p.name} finds ${target.name} — pass ${state.stats.passesHome} of the match.`);
     }
   }
-  // Shoot: hold SPACE to charge, release to shoot.
-  if (p.hasBall) {
+  // Shoot: hold SPACE to charge, release to shoot. A frozen charge
+  // (shotFrozen, set by the staged play shot) holds the meter on screen
+  // for the screenshot and never fires.
+  if (p.hasBall && !state.shotFrozen) {
     if (input.shootHeld) {
       state.shotCharging = true;
       state.shotPower = Math.min(100, state.shotPower + 90 * dt);
@@ -143,7 +145,7 @@ function humanControl(dt) {
       state.shotPower = 0;
       pushCommentary(state, `${matchMinute(state)}' ${p.name} SHOOTS — the ball rises toward goal!`);
     }
-  } else {
+  } else if (!p.hasBall && !state.shotFrozen) {
     state.shotCharging = false;
     state.shotPower = 0;
   }
@@ -172,11 +174,11 @@ function tick(now) {
   const shX = shake * 10 * Math.sin(t * 31);
   const shY = shake * 7 * Math.sin(t * 47);
 
-  if (consume(input, 'enterPressed')) { ensureAudio(); startMatch(); }
+  if (consume(input, 'enterPressed')) { ensureAudio(); state.frozen = false; startMatch(); }
   if (consume(input, 'restartPressed')) { state = newMatch(state.seed); state.mode = 'kickoff'; state.demo = false; }
   if (consume(input, 'mutePressed')) setMuted(!isMuted());
 
-  if (state.mode === 'play' || state.mode === 'goal') {
+  if (!state.frozen && (state.mode === 'play' || state.mode === 'goal')) {
     state.clock += dt;
     if (state.clock >= HALF_SECONDS && state.half === 1 && state.mode === 'play') {
       state.half = 2;

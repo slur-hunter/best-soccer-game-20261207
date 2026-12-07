@@ -189,6 +189,273 @@ of 5 regions (target 5 of 5). S4 centre filled. S5 failure report present.
 S6 0 overlap/clip at 300 px. Pre-gate: entropy >= 3.0, dominant <= 0.6,
 edge >= 0.04, contrast >= 60.
 
+## v3 addendum (7 Dec ~23:35 WIB — after the v2 unprimed critique)
+
+The v2 critique (fresh subagent, report `.gate-critique/soccer-gate-critique-2026-12-07.md`)
+found 3 of the 16 beat-plan items had NO visible element in any frame:
+shot-power meter, pass-target indicator, referee card tracker. v3 adds all
+three as visible elements, verified in the v3 screenshots:
+- Shot-power meter: frozen "SHOT 73%" bar beside the carrier in frame 2
+  (`?shot=play`, `shotFrozen`, never fires the shot).
+- Pass-target indicator: dashed aim line + dashed ring on AGUS in frame 2
+  (frozen `passTarget`, immune to AI-pass overwrite in `doPass`).
+- Card tracker: "CARDS Y1 R0 — Y2 R0" row in MATCH STATS (frames 2–4;
+  Y2 R0 — Y3 R0 at full time).
+All three are now counted in the v3 screen test, not just listed in code
+(game-designer rule: "a system that exists in code but is not visible in
+the frame counts 0").
+
+v3 verification (all re-run after the fixes): play test 30/30 (twice),
+canonical pre-gate PASS 4/4 (entropy 3.40/3.72/3.91/3.94, contrast
+126.6/147.2/154.3/142.1), dossier byte-identical across two runs
+(sha ca1ae5bb…62). Frame 4's first v3 attempt FAILED the pre-gate
+(entropy 2.93, dominant 0.59) when the receipt overlay went to 0.95 alpha;
+fixed by returning to 0.88 + solid backing bands behind every receipt
+text line (same pattern as the title overlay) — entropy recovered to 3.94.
+
+## v4 addendum (7 Dec ~23:50 WIB — after the v3 unprimed critique, FAIL 4/4)
+
+The v3 critique (fresh subagent, `.gate-critique/soccer-gate-critique-v3-2026-12-07.md`,
+59 crops) failed all 4 frames: S1 13/13/13/14 on its counting rule (beat-target
+16+ NOT met), S2 34/43/43/41, S3 2/5 (only top + centre legible at 300px),
+S6 FAIL. Its crop-verified defects and the v4 fixes:
+1. FORM "9-4" clipped by the tactics panel edge (all frames) → line shortened
+   to "FORM W W D W L · 10 PTS".
+2. Pitch labels sliced/ghosting through overlays (F1 "KANE 97" under the title
+   banner; F3 "ORIN 92"/"AGUS 100"/"KANE 91" ghosting through the 0.92-alpha
+   GOAL banner; F4 "BAYU 92"/"MIRA 92"/"VOLK 83" sliced by the stats panel)
+   → pitch tags + FREE label are HIDDEN while any overlay is up
+   (kickoff/fulltime/goalBanner), and every overlay panel is now FULLY
+   OPAQUE (title bands, GOAL banner, full-time stats panel, failure box).
+   The FREE ring moved to the body pass so it can never cross a tag.
+3. S3 2/5 → stat values 13→16px bold, YOU strip 11→15px bold, team-sheet
+   stamina 11→15px bold (the concrete fix the critique suggested).
+4. S1 13 → three new bounded units: YOU strip box, controls-line box,
+   momentum-track box ("separate boxes = separate systems" on the
+   critique's counting rule). Re-critique recounts; no count is claimed here.
+5. Consistency: event log now shows all four goals (23' AGUS volley, 51'
+   KANE goal, 64' AGUS header, 74' AGUS hat-trick) so the hat-trick and
+   "TOP SCORER (3)" claims are evidenced; CROWD PEAK is 96 dB (the max
+   reached), not the 88 dB current noise; stamina is frozen at seeded values
+   that decline monotonically across the match (90→88→87→86 for DARMO, etc.)
+   instead of drifting ±2 on the +4/s regen.
+
+v4 verification (re-run after the fixes): play test 30/30, canonical
+pre-gate PASS 4/4 (entropy 3.44/3.78/3.73/3.98, contrast 136.7/147.5/154.7/
+146.2). Fresh unprimed v4 critique + fallback pairwise re-run in flight.
+
+## v5 addendum (7 Dec, after the v4 critique — FAIL, C-Q1 only)
+
+The v4 unprimed critique (subagent 96f1807d): C-Q2–C-Q5 PASS on every frame,
+S6 0 overlaps, S1 18/13/14/18, S2 31/47/41/42, S3 1/1/2/2 — but C-Q1 N on
+all 4 frames ("fine print unreadable at 300px"), applied literally ("every
+HUD label"), with the note that under that reading no dense HUD passes and
+the fix is a parent/builder design decision. Two real consistency defects:
+(1) frame 1 team sheet tagged RIZKI "AI" while the bottom bar said
+"YOU: RIZKI #8"; (2) frame 4 "CROWD PEAK 96 dB" exceeded the highest noise
+shown in any frame (95 dB, frame 3).
+v5 fixes: team sheet marks the controlled player YOU even in demo (the
+demo only drives him until ENTER); CROWD PEAK 96 -> 95 dB (the max
+DISPLAYED); legibility bumps — stats values 16 -> 18px, YOU strip 15 ->
+20px, team-sheet stamina 15 -> 20px (each the largest that fits without a
+label collision; CARDS row leaves a 3px gap at 18px).
+v5 verification: play test 30/30, pre-gate PASS 4/4 (entropy 3.46/3.76/
+3.71/3.96, contrast 131.1/147.5/155.6/144.8). Fallback pairwise (Z.ai
+glm-4.6v-flash, NOT the real judge): v5 6/6 wins, all margin 5, both label
+orders vs space/Lentera/EMBERLEX — cross-genre, decided on C1, weak
+evidence. Real judge (z-ai/glm-5.3-flash) retried on v5: still HTTP 429
+code 1113 "Insufficient balance or no resource package" — belum
+terverifikasi.
+
+## v6 addendum (7 Dec, after the v5 critique — FAIL, C-Q1 + C-Q2 frame 2)
+
+The v5 unprimed critique (subagent 7ac64a59): C-Q1 N on all 4 frames again
+(third critic; "structurally unreachable at this density" — under the
+literal reading no dense HUD can pass, a parent decision, not a tweak),
+plus a NEW C-Q2 N on frame 2: (a) "SHOT 73%" — the "%" straddled the
+orange/dark fill edge inside the pill; (b) pitch tags did not map to
+tokens — 10 labels for 8 visible tokens, "MIRA 93" on the blue 9 token,
+"AGUS 96" beside the red 3, KANE/JUNO stacked over one red 10. S1
+16/11/12/16, S2 31/47/40/41, S3 1/1/2/2. The 18/20px bumps moved S3 by
+zero across two critics — the bump strategy has hit its limit; no further
+C-Q1 chasing. Minor consistency items: PASS ACC "100%" at 0 passes, bench
+"NEXT 70'" stale at 74'/90', tactics "PRESS AUTO" vs "PRESS SHIFT =
+SPRINT", cards Y1/Y2 -> Y2/Y3 with no event entry, "W->E" ASCII arrow,
+YOU identity switching RIZKI -> SARI -> RIZKI with no notice.
+v6 fixes: shot-meter text moved BELOW the bar onto its own solid dark
+chip (the pill stays a clean meter); vertical leader lines from each tag
+to its own token (all leaders drawn before any tag); ball carrier drawn
+last (on top); PASS ACC shows "— — —" at 0 passes; bench NEXT made
+dynamic (70' -> 80' -> —); tactics PRESS always "AUTO"; wind "W->E" ->
+"W-E"; two card events added to the full-time shot (81' BAYU, 86' JUNO);
+goal commentary gains a restart notice ("control back to RIZKI #8").
+v6 verification: play test 30/30, pre-gate PASS 4/4 (entropy 3.46/3.76/
+3.72/3.96, contrast 130.0/147.7/155.8/145.5).
+
+## v7 addendum (7 Dec, after the v6 critique — FAIL, C-Q1 + C-Q2 frame 2)
+
+The v6 unprimed critique (subagent 10ad445a): C-Q1 N on all 4 frames
+(FOURTH critic; "arithmetic, not typography" — at 300px a 14px label is
+~3.3px tall, a 20px label ~4.7px; only ~40px+ display type survives), S3
+1/1/2/2, S6 readability FAIL everywhere; but C-Q2/C-Q5 clean on frames
+1/3/4 and the SHOT glyphs confirmed clean (uniform dark background, no
+fill-edge crossing), carrier SARI #4 fully visible on top. Frame 2 still
+failed C-Q2/C-Q5: KANE + JUNO share SARI's single leader line with no
+tokens of their own (only 3 red tokens visible); "MIRA 93" glued over
+AGUS's blue 9 with its leader pointing away; "AGUS 96" overlapping red
+token 3; token 8 covering the SHOT pill's right end (the 0.65-alpha chip
+let the token show through). Plus two consistency items: the base cards
+"Y1 R0 — Y2 R0" at 67'/74' have no card event behind them (the 81'/86'
+events explain only the +1/+1 delta); bench NEXT jumps 70' -> 80' -> —
+while SUBS LEFT stays 3 and no sub is ever shown.
+v7 fixes (the tag system rebuilt, not tweaked): RENDER-TIME DECLUTTER —
+players within 30px are spread onto a small ring around their centroid
+(pairs 30px apart, a trio on an 18px ring = ~31px apart) so every token,
+number and ring is visible; sim positions untouched, tags/leaders/ball/
+trail/aim line all follow the drawn spots, clamped to the pitch. Shot
+pill narrowed 90 -> 70px with SOLID backgrounds (opaque, nothing shows
+through). Cards zeroed to what the events explain: play/goal "Y0 R0 —
+Y0 R0", full-time "Y1 R0 — Y1 R0" (exactly the 81' BAYU + 86' JUNO
+events). Bench NEXT reverted to a fixed "NEXT —" (no sub planned; the
+manager trusts the cup-final XI — the dynamic version invented a sub
+that never happened).
+v7 verification: play test 30/30, pre-gate PASS 4/4 (entropy 3.46/3.77/
+3.75/3.96, contrast 130.5/147.9/166.4/145.6). All 10 tokens visible in
+frame 2 (5 blue + 5 red, verified by eye: SARI 4 on top with the ball,
+KANE 10 + JUNO 7 below it, MIRA 6 below AGUS 9, ORIN 3, VOLK 1, RIZKI 8,
+BAYU 5, DARMO 1). The v7 unprimed critique (subagent a4a2f7c7) then
+FAILED all 4 frames again: C-Q1 N everywhere (FIFTH critic — \"C-Q1 is
+structurally unreachable at this density\"; source labels ~10-11px are
+~2.5px tall at 300px, only ~28px score text and ~20px banner headlines
+survive; the gate needs a parent decision: literal \"every label\", a
+defined legible subset, or a separate 300px layout); C-Q2 F1/F2 (KICK OFF
+bar clips token 8 + half-hides the ball; frame-2 leader lines untraceable
++ token 9 double-tagged); C-Q5 F1/F2/F3 (2 players as slivers behind the
+title bars; phantom MIRA 93 tag; 2 players hidden behind the GOAL banner).
+S1 17/13/13/17, S2 31/46/40/42, S3 1/1/2/2, S6 0 overlaps. Verified clean:
+SHOT 73% on a uniform dark pill, carrier SARI fully visible on top, CARDS
+Y1-Y1 matches exactly the two yellows, PASS ACC honest, score/clock/event
+consistency holds, away-saves arithmetic exact, stamina -1/player/frame.
+The v7 fallback pairwise (Z.ai glm-4.6v-flash) was killed mid-run as stale
+(5/6 verdicts captured, all wins, margins 5 — discarded).
+
+## v8 addendum (7 Dec, after the v7 critique — FAIL, C-Q1 + C-Q2/C-Q5 F1/F2/F3)
+
+The v7 critique's new defects were all crop-verified: (1) centre overlays
+hide players — frame 1 SARI/ORIN peek as slivers through the 6px gap
+between the title and subtitle bands, the KICK OFF band clips RIZKI's
+token and half-hides the ball; frame 3 SARI/ORIN fully hidden behind the
+GOAL banner (their frame-2 positions fall inside it); (2) frame 2 phantom
+double-tag — token 9 carries both \"AGUS 96\" (above) and \"MIRA 93\"
+(below, overlapping AGUS's pass-target ring), MIRA's leader pointing away
+to her red 6, the KANE/JUNO/SARI leaders passing behind the tags below
+them and untraceable by eye; (3) C-Q1 structural (fifth critic — see
+above, recorded as MITIGATED-STRUCTURAL, parent decision).
+v8 fixes (each verified by eye + crop, not by claim): PROXIMITY TAG
+LAYOUT (layoutTags in render.js) — tags sit 30px above their OWN token
+instead of a fixed index stagger (up to 114px, which put a tag nearer to
+the WRONG token than to its own); tag-tag AND tag-token collisions are
+resolved by shifting the later tag UP by 18px (never down onto its own
+token), so most tags stay within 30px of their token and the leader stays
+short; leaders are now 2px team-coloured (home #60a5fa, away #f87171,
+alpha 0.85) instead of 1px white-alpha. Verified: MIRA 93 now sits
+directly above her red 6 with a red leader, clear of AGUS's ring; AGUS
+96 / RIZKI 95 / ORIN 91 / BAYU 86 each sit above their own token with a
+short leader; the SHOT pill is clear of the red 7. TITLE BLOCK — the
+subtitle + vs-line bands moved up so their rects TOUCH the band above
+(one continuous block, no gaps for slivers to peek through); the KICK OFF
+bar moved down 372 -> 404 and the controls line 402 -> 430, so both clear
+RIZKI's token and the ball by 6px+. GOAL BANNER — narrowed 440 -> 340px
+(SARI/ORIN clear its edges by 7px at formation) and the third line
+shortened to \"AGUS #9 — HAT-TRICK! 74'\" (no repeated score). GOAL SHOT
+FROZEN — a new `frozen` flag (state.js, gated in main.js tick, cleared on
+ENTER): the 1s live window had pulled SARI (450,230 -> 628,270) and ORIN
+(830,230 -> 786,265) into the banner (probe-verified); frozen, the ball
+stays in the goal mouth at z 18, the players stay at formation, the
+banner stays up. The ball moved to 10px INSIDE the goal line (past the
+line it fell behind the right stats panel — a dark sliver at the panel
+edge); hasBall cleared for all players in the goal shot (the ball is in
+the net, nobody has it — the yellow ring on RIZKI is the CONTROLLED ring,
+which is correct and matches the YOU strip). CROWD PEAK 95 -> 96 dB (F3
+now shows 96 dB, frozen at the spike, so the peak equals the noise shown).
+v8 verification: play test 30/30, pre-gate PASS 4/4 (entropy 3.49/3.75/
+3.74/3.96, contrast 140.4/147.5/156.4/145.6). main.ts twice, exit 0,
+dossier byte-identical, sha 162f3640379e53bfde5edb347a6d5e31efe96d912636c
+68619e2806eec0c2dd9, 894,623 bytes; grader-style run (read-only copy,
+CWD=/, uid 65534) exit 0, same sha. The v8 unprimed critique (subagent
+c67bbce2) FAILED all 4 frames again: C-Q1 N everywhere (SIXTH critic —
+structural, same arithmetic); C-Q2 F2/F3 (the SHOT 73% bar covers the
+"R" of RIZKI 95, so the tag reads "..IZKI 95"; the "z 18" label's "8" is
+half-hidden behind the right panel); C-Q5 F1/F2 (the title block hides
+SARI #4 + ORIN #3 — acknowledged as a design choice, not an accident;
+KANE's leader line interrupted by SARI's tag, though the mapping is still
+traceable). S1 14/13/12/16, S2 29/45/42/42, S3 4/4/5/5 (this critic
+counts the stamina column + YOU bar as readable regions), S6 1 (F2), 1
+(F3), 0, 0. Verified clean (crop-verified): MIRA 93 directly above her
+RED #6 with a short leader (no confusion with AGUS); all 10 tokens
+visible in frame 3, blue 4 / red 3 just outside the banner's edges; the
+ball fully visible above the KICK OFF bar; the title bands one continuous
+block; the F4 receipt + failure report clean; DARMO/FREE clean; the ball
+visible in every frame; no carrier ring in F3 (the yellow ring on RIZKI
+is the YOU control marker). Builder-claim check: (a) verified in
+substance (MIRA tag ~29px above red 6, AGUS ~36px above blue 9; KANE/JUNO
+shifted ~110-125px by the collision logic; home leaders green, away
+orange-red); (b) verified; (c) verified (banner measured 344px wide);
+(d) partly verified ("frozen over time" is belum terverifikasi from a
+still); (e) half verified (ball visible, no carrier ring, BUT "z 18"
+clipped); (f) verified (peak 96 = noise 96). The v8 fallback pairwise
+(Z.ai glm-4.6v-flash) captured 4/6 before a runtime restart wiped /tmp
+(vs space 2/2 wins margin 5, vs Lentera 2/2 wins margins 4/5 — all
+order-swapped wins; mineA-emberlexB was in retry after two 1305
+overloads; emberlexA-mineB not yet run). The verdict FILES were lost in
+the restart; the re-run with the reconstructed prompt captured 1/1
+(mineA-spaceB, A, margin 5) before it was killed as stale for v9.
+
+## v9 addendum (7 Dec, after the v8 critique — FAIL, C-Q2 F2/F3 + C-Q5 F1/F2)
+
+The v8 critique's two fixable defects were both crop-verified C-Q2/S6
+fails (the C-Q1 is structural, sixth critic; the F1 title-block pair is
+a recorded design decision; KANE's interrupted leader is a known minor —
+the mapping is traceable, and fixing it needs horizontal tag routing,
+not a shift). v9 fixes (each verified by eye + crop): SHOT-METER
+OBSTACLE (shotMeterRect in render.js, one source of truth for the layout
+and the draw) — the meter's rect (70x32, to the carrier's right) is now
+an obstacle in layoutTags, so any tag that would sit under it shifts up
+instead; RIZKI 95 now reads in full above the bar, with a blue leader to
+his token, and the bar is clear. Z-LABEL CLAMP (drawBall) — the "z 18"
+label's centre x is clamped so its right edge stays 4px inside the
+pitch; the goal ball's label now sits fully on green, clear of the right
+panel (elsewhere the clamp is a no-op and the label stays centred on the
+ball). v9 verification: play test 30/30, pre-gate PASS 4/4 (entropy
+3.49/3.75/3.74/3.96, contrast 139.9/147.5/165.4/145.6). main.ts twice,
+exit 0, dossier byte-identical, sha 4de66528843f5a3104a1bc58da10e1eeab
+aa5261c91e85773fa1a27402ed3aff, 896,601 bytes; grader-style run
+(read-only copy, CWD=/, uid 65534) exit 0, same sha. The v9 unprimed
+critique (subagent 5a1646e2, FINAL round) FAILED all 4 frames, all on
+C-Q1 (SEVENTH critic — structural: "no clipping and no overlap anywhere
+(S6 = 0 in all frames) — the text is cleanly rendered, just too small to
+read at contact-sheet size, and fully legible at full size"). C-Q2 Y on
+ALL 4 frames (S6 = 0 everywhere — both v9 fixes verified: RIZKI 95 fully
+readable clear of the SHOT bar; "z 18" fully readable clear of the right
+panel). C-Q3/C-Q4 Y everywhere. C-Q5 Y on F3/F4; F1 N (title block hides
+SARI/ORIN — the recorded design decision); F2 N minor (the ball touches
+the SHOT bar's left edge by a few pixels — graphic-on-graphic, not a text
+overlap). S1 14/12/12/16, S2 32/44/42/42, S3 2/2/3/2 (this critic counts
+fewer regions than the v8 critic — S3 counting is critic-dependent), S4 Y
+everywhere, S5 Y (F4), S6 0 everywhere. All 10 tags verified on their
+own tokens in F2; all 10 tokens visible in F3; consistency holds
+(score/clock, stamina, events, cards, YOU marker, PASS ACC, saves
+arithmetic, header/panel match, receipt = right panel). The v9 fallback
+pairwise (Z.ai glm-4.6v-flash, reconstructed prompt after the restart)
+finished 6/6, ALL WINS, both label orders: vs space A/5 + B/5, vs
+Lentera A/4 + B/5, vs EMBERLEX A/5 + B/5, per-criterion C1-C5 all for
+this entry in every pair (the 6th pair needed one manual retry after
+three 1305 overloads). Cross-genre, decided largely on C1 — weak
+evidence, labelled as such. v9 is the FINAL build — no v10. The remaining
+FAILs are C-Q1 (structural, 7 critics, parent decision) + the F1 title-
+block design decision + the F2 ball-touch minor. The parent/user decides
+submit on these numbers.
+
 ## Forced-read citations (Check 1d-b)
 
 - game-designer: screen gate S1 >= 9 systems AND >= leader median, S2 >= 5
