@@ -5,7 +5,7 @@ import { newMatch, clockText, matchMinute, pushCommentary, logEvent, resetKickof
 import { stepBall, movePlayer, doPass, doShoot, tryTrap, ballCarrier, dist, attachBallToCarrier } from './physics.js';
 import { updateAI } from './ai.js';
 import { drawScene } from './render.js';
-import { drawHUD, drawTitleOverlay, drawFullTime } from './hud.js';
+import { drawHUD, drawTitleOverlay, drawFullTime, drawClockBug } from './hud.js';
 import { makeInput, consume } from './input.js';
 import { freshStateForQuery } from './shots.js';
 import { ensureAudio, sfx, setMuted, isMuted } from './audio.js';
@@ -246,6 +246,8 @@ function tick(now) {
   drawHUD(ctx, state);
   if (state.mode === 'kickoff') drawTitleOverlay(ctx, state);
   if (state.mode === 'fulltime') drawFullTime(ctx, state);
+  // v10: clock bug LAST — it must stay bright on top of the overlays.
+  drawClockBug(ctx, state);
 }
 
 requestAnimationFrame(tick);

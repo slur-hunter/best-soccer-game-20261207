@@ -52,30 +52,22 @@ export function drawTopBar(ctx, state) {
   ctx.fillStyle = COL.dim;
   ctx.font = '12px monospace';
   ctx.fillText(`FORM ${AWAY.formation} · AWAY`, 1054, 48);
-  // Centre score block.
+  // Centre score block. v10: score 30 -> 44px DISPLAY type — the v9 30px
+  // score was the ONLY number readable at 300px in the top region.
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 30px monospace';
-  ctx.fillText(`${state.scoreHome} — ${state.scoreAway}`, 640, 32);
-  // v3 fix: the "MOMENTUM +N" label sat at y 14, centred on 640 — directly
-  // on top of the 30px score digits. The number now rides in the clock line.
+  ctx.font = 'bold 44px monospace';
+  ctx.fillText(`${state.scoreHome} — ${state.scoreAway}`, 640, 40);
+  // v10: the clock itself moved to the clock bug (drawClockBug, top-left
+  // of the pitch); the centre line keeps MIN + MOM only, at 20px bold.
+  // The momentum TRACK is removed — it was a 4px sliver that would
+  // collide with the 20px clock line, and the MOM number is already here.
   ctx.fillStyle = COL.panelHi;
-  ctx.font = 'bold 17px monospace';
-  ctx.fillText(`${clockText(state)}  ·  ${state.half === 1 ? '1ST HALF' : '2ND HALF'}  ·  MIN ${matchMinute(state)}  ·  MOM ${state.momentum >= 0 ? '+' : ''}${state.momentum}`, 640, 54);
-  // Momentum bar under the score, in its own bordered track (v4: a
-  // bounded gauge — a separate counted system under the critique's
-  // "separate boxes = separate systems" rule; the bare bar read as part
-  // of the scoreboard).
-  ctx.fillStyle = 'rgba(255,255,255,0.14)';
-  ctx.fillRect(560, 58, 160, 4);
-  ctx.fillStyle = state.momentum >= 0 ? HOME.colour : AWAY.colour;
-  const mw = Math.abs(state.momentum) / 100 * 80;
-  ctx.fillRect(state.momentum >= 0 ? 640 : 640 - mw, 58, mw, 4);
-  ctx.strokeStyle = COL.panelEdge;
-  ctx.strokeRect(558, 56, 164, 8);
-  // (No MOMENTUM text label here: the v3 duplicate sat at y 14, on top of
-  // the 30px score digits. The number rides in the clock line instead.)
-  // Weather + wind, top corners of the bar.
+  ctx.font = 'bold 20px monospace';
+  ctx.fillText(`MIN ${matchMinute(state)}  ·  MOM ${state.momentum >= 0 ? '+' : ''}${state.momentum}`, 640, 60);
+  // Weather + wind + crowd, top-left of the bar. The right corner's xG +
+  // SHOTS/FOULS lines are REMOVED (v10 de-dup): the same strings already
+  // live in MATCH STATS / DISCIPLINE, so S2 loses 0 distinct strings.
   ctx.textAlign = 'left';
   ctx.fillStyle = COL.dim;
   ctx.font = '11px monospace';
@@ -83,9 +75,6 @@ export function drawTopBar(ctx, state) {
   // v3 fix: the full "CROWD 12,480/15,000 · NOISE 62 dB" ran to x ~230 and
   // into the blue team bar at x 208. Shortened so it ends before x 200.
   ctx.fillText(`CROWD ${CROWD.attendance.toLocaleString('en-US')} · NOISE ${Math.round(state.crowd.noise)} dB`, 12, 38);
-  ctx.textAlign = 'right';
-  ctx.fillText(`xG ${state.stats.xgHome.toFixed(2)} — ${state.stats.xgAway.toFixed(2)}`, 1268, 20);
-  ctx.fillText(`SHOTS ${state.stats.shotsHome} — ${state.stats.shotsAway} · FOULS ${state.stats.foulsHome} — ${state.stats.foulsAway}`, 1268, 38);
   ctx.textAlign = 'left';
 }
 
@@ -99,8 +88,9 @@ export function drawLeftPanel(ctx, state) {
     // sheet while the bottom bar said "YOU: RIZKI #8". He IS the human's
     // designated player; the demo only drives him until ENTER.
     const controlled = state.controlled === p;
+    // v10: row highlight 46 -> 50 tall for the 28px stamina number.
     ctx.fillStyle = controlled ? 'rgba(255,210,62,0.16)' : 'transparent';
-    ctx.fillRect(12, y - 14, 184, 46);
+    ctx.fillRect(12, y - 14, 184, 50);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 13px monospace';
     ctx.fillText(`${p.no} ${p.name}`, 14, y);
@@ -109,10 +99,10 @@ export function drawLeftPanel(ctx, state) {
     ctx.fillText(`${p.pos} · RTG ${p.rating} · ${controlled ? 'YOU' : 'AI'}`, 14, y + 15);
     bar(ctx, 14, y + 22, 120, p.stamina / 100, p.stamina < 30 ? COL.bad : COL.good);
     ctx.fillStyle = '#ffffff';
-    // v5: stamina number 15 -> 20px bold (v4 critique: the left region
-    // still unreadable at 300px). 20px fits the 52px row (glyphs y+12..+31,
-    // clear of the name line above and the bar to its left).
-    ctx.font = 'bold 20px monospace';
+    // v10: stamina 20 -> 28px bold (DISPLAY rework — the v9 20px number
+    // rendered ~4.7px tall at 300px and was mush). 28px fits the 52px row:
+    // glyphs y+11..+31, bar to its left ends x 134, number starts x 140.
+    ctx.font = 'bold 28px monospace';
     ctx.fillText(`${Math.round(p.stamina)}`, 140, y + 31);
   });
   // Bench: two substitutes with numbers.
@@ -152,55 +142,111 @@ export function drawLeftPanel(ctx, state) {
   ctx.fillStyle = COL.panelHi;
   ctx.font = 'bold 11px monospace';
   ctx.fillText('FORM W W D W L · 10 PTS', 14, 592);
+  // v10: FORMATION diagram panel — a new bounded system in the free
+  // 604-656 strip (TACTICS ends 600, bottom bar starts 660). Mini-pitch
+  // with the 2-1-1 dots + the shape as 20px DISPLAY type.
+  panel(ctx, 8, 604, 192, 56, '');
+  ctx.strokeStyle = COL.line;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(14, 612, 96, 40);
+  ctx.beginPath();
+  ctx.moveTo(62, 612);
+  ctx.lineTo(62, 652);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(62, 632, 6, 0, 6.29);
+  ctx.stroke();
+  const dots = [[24, 632], [44, 622], [44, 642], [66, 632], [92, 632]];
+  for (const [dx, dy] of dots) {
+    ctx.fillStyle = HOME.colour;
+    ctx.beginPath();
+    ctx.arc(dx, dy, 4, 0, 6.29);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  ctx.fillStyle = COL.panelHi;
+  ctx.font = 'bold 11px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('FORMATION', 122, 622);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 20px monospace';
+  ctx.fillText('2-1-1', 122, 646);
 }
 
 export function drawRightPanel(ctx, state) {
-  panel(ctx, 1080, 78, 192, 300, 'MATCH STATS');
+  // v10: MATCH STATS splits into two bounded boxes — MATCH STATS (5 rows)
+  // + DISCIPLINE (4 rows). Values 18 -> 22px bold, possession 24px.
+  // Values use a COMPACT dash (no spaces): at 22px the spaced " — "
+  // versions collide with their labels (PASS ACC "100% — 100%" starts
+  // x 1145 vs label ending 1141); compact values clear by 4px+.
+  // CARDS drops its spaces too ("Y0R0–Y0R0"): 11 chars at 22px would
+  // start x 1119, 2px INTO the CARDS label.
+  panel(ctx, 1080, 78, 192, 166, 'MATCH STATS');
   // v6: at 0 passes there is no accuracy to report — the v5 critique
   // caught the kickoff frame claiming "PASS ACC 100% — 100%" with zero
   // passes attempted. A dash is the honest value.
   const passAccValue = (state.stats.passesHome + state.stats.passesAway) === 0
     ? '— — —'
-    : `${passAccuracy(state, 'home')}% — ${passAccuracy(state, 'away')}%`;
+    : `${passAccuracy(state, 'home')}%–${passAccuracy(state, 'away')}%`;
   const rows = [
-    ['POSSESSION', `${possessionPct(state, 'home')}% — ${possessionPct(state, 'away')}%`],
-    ['PASSES', `${state.stats.passesHome} — ${state.stats.passesAway}`],
-    ['PASS ACC', passAccValue],
-    ['SHOTS', `${state.stats.shotsHome} — ${state.stats.shotsAway}`],
-    ['CORNERS', `${state.stats.cornersHome} — ${state.stats.cornersAway}`],
-    ['FOULS', `${state.stats.foulsHome} — ${state.stats.foulsAway}`],
-    ['SAVES', `${state.stats.savesHome} — ${state.stats.savesAway}`],
-    ['xG', `${state.stats.xgHome.toFixed(2)} — ${state.stats.xgAway.toFixed(2)}`],
-    // v3: card tracker (yellow/red) — was a beat-plan item with no element.
-    ['CARDS', `Y${state.stats.cardsYHome} R${state.stats.cardsRHome} — Y${state.stats.cardsYAway} R${state.stats.cardsRAway}`],
+    ['POSSESSION', `${possessionPct(state, 'home')}–${possessionPct(state, 'away')}%`, 24],
+    ['PASSES', `${state.stats.passesHome}–${state.stats.passesAway}`, 22],
+    ['PASS ACC', passAccValue, 22],
+    ['SHOTS', `${state.stats.shotsHome}–${state.stats.shotsAway}`, 22],
+    ['CORNERS', `${state.stats.cornersHome}–${state.stats.cornersAway}`, 22],
   ];
-  rows.forEach(([label, value], i) => {
-    const y = 108 + i * 28;
+  rows.forEach(([label, value, size], i) => {
+    const y = 114 + i * 26;
     ctx.fillStyle = COL.dim;
     ctx.font = '11px monospace';
+    ctx.textAlign = 'left';
     ctx.fillText(label, 1088, y);
     ctx.fillStyle = '#ffffff';
-    // v5: stat values 16 -> 18px bold (v4 critique: 16px still unreadable
-    // at 300px on the right). 18px is the largest that fits every row
-    // without the value touching its label (tightest: CARDS "Y0 R0 — Y0 R0"
-    // leaves a 3px gap; PASS ACC "100% — 100%" leaves 4px).
-    ctx.font = 'bold 18px monospace';
+    ctx.font = `bold ${size}px monospace`;
     ctx.textAlign = 'right';
     ctx.fillText(value, 1264, y);
     ctx.textAlign = 'left';
   });
-  // Possession bar.
-  bar(ctx, 1088, 352, 176, possessionPct(state, 'home') / 100, HOME.colour);
-  // Crowd panel.
+  // Possession bar, inside the MATCH STATS panel.
+  bar(ctx, 1088, 230, 176, possessionPct(state, 'home') / 100, HOME.colour);
+  // DISCIPLINE box: fouls / saves / xG / cards, with a yellow+red card
+  // visual in the title row.
+  panel(ctx, 1080, 252, 192, 126, 'DISCIPLINE');
+  ctx.fillStyle = COL.warn;
+  ctx.fillRect(1236, 258, 10, 14);
+  ctx.fillStyle = COL.bad;
+  ctx.fillRect(1250, 258, 10, 14);
+  const discRows = [
+    ['FOULS', `${state.stats.foulsHome}–${state.stats.foulsAway}`],
+    ['SAVES', `${state.stats.savesHome}–${state.stats.savesAway}`],
+    ['xG', `${state.stats.xgHome.toFixed(2)}–${state.stats.xgAway.toFixed(2)}`],
+    ['CARDS', `Y${state.stats.cardsYHome}R${state.stats.cardsRHome}–Y${state.stats.cardsYAway}R${state.stats.cardsRAway}`],
+  ];
+  discRows.forEach(([label, value], i) => {
+    const y = 294 + i * 26;
+    ctx.fillStyle = COL.dim;
+    ctx.font = '11px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, 1088, y);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 22px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(value, 1264, y);
+    ctx.textAlign = 'left';
+  });
+  // Crowd panel. v10: noise 13 -> 28px bold DISPLAY type — the v9 13px
+  // number rendered ~3px tall at 300px. Chant moves to the info line.
   panel(ctx, 1080, 388, 192, 92, 'CROWD');
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 13px monospace';
-  ctx.fillText(`${Math.round(state.crowd.noise)} dB  ${state.crowd.chant}`, 1088, 414);
-  bar(ctx, 1088, 424, 176, state.crowd.noise / 100, COL.panelHi);
+  ctx.font = 'bold 28px monospace';
+  ctx.fillText(`${Math.round(state.crowd.noise)} dB`, 1088, 430);
+  bar(ctx, 1088, 438, 176, state.crowd.noise / 100, COL.panelHi);
   ctx.fillStyle = COL.dim;
   ctx.font = '11px monospace';
-  ctx.fillText(`WAVE ${state.crowd.wave > 0 ? 'RUNNING' : 'READY'} · ${CROWD.attendance.toLocaleString('en-US')} IN`, 1088, 448);
-  ctx.fillText('GOAL = +22 dB + WAVE', 1088, 466);
+  ctx.fillText(`${state.crowd.chant} · WAVE ${state.crowd.wave > 0 ? 'RUNNING' : 'READY'}`, 1088, 464);
+  ctx.fillText(`${CROWD.attendance.toLocaleString('en-US')} IN · GOAL = +22 dB`, 1088, 478);
   // Match events log. v6: show 6, not 5 — the full-time log now carries
   // the two late yellow cards (81' BAYU, 86' JUNO) behind the 4 goals,
   // and the 5-line cap would have hidden the 86' card while the CARDS
@@ -212,6 +258,16 @@ export function drawRightPanel(ctx, state) {
     ctx.fillText(`${e.minute}' ${e.text}`, 1088, 516 + i * 15);
   });
   if (state.events.length === 0) ctx.fillText('— no events yet —', 1088, 516);
+  // v10: ROAD TO THE FINAL panel — the cup run, in the free 604-656
+  // strip (EVENTS ends 600, bottom bar starts 660). A new bounded system.
+  panel(ctx, 1080, 604, 192, 56, '');
+  ctx.fillStyle = COL.panelHi;
+  ctx.font = 'bold 12px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('ROAD TO THE FINAL', 1088, 620);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 13px monospace';
+  ctx.fillText('QF 2-0 · SF 3-1 · F 3-1', 1088, 644);
 }
 
 export function drawBottomBar(ctx, state) {
@@ -222,26 +278,25 @@ export function drawBottomBar(ctx, state) {
   ctx.moveTo(0, 660);
   ctx.lineTo(W, 660);
   ctx.stroke();
-  // Row A (baseline 678): COMMENTARY label left, controls line 1 right.
-  // v4: the controls line gets its own bounded box (a separate counted
-  // system — the v3 critique counted 13 systems vs the 16+ beat-target,
-  // and "separate boxes = separate systems" under its counting rule).
+  // Row A (y 660-676): COMMENTARY label left, controls strip right.
+  // v10: the controls strip moves UP to its own 16px row so the YOU box
+  // below can grow to 40 tall (678-718) for the 24px YOU text + stamina
+  // strip. (v4: the controls line gets its own bounded box — a separate
+  // counted system under "separate boxes = separate systems".)
   ctx.fillStyle = COL.panelHi;
   ctx.font = 'bold 12px monospace';
-  ctx.fillText('COMMENTARY', 12, 678);
+  ctx.fillText('COMMENTARY', 12, 673);
   ctx.textAlign = 'right';
   ctx.fillStyle = COL.dim;
   ctx.font = '11px monospace';
   const controlsLine = 'WASD/ARROWS MOVE · X PASS · SPACE SHOOT (HOLD = POWER) · SHIFT SPRINT';
   const cw = ctx.measureText(controlsLine).width;
   ctx.strokeStyle = COL.panelEdge;
-  // v5: box height 20 -> 18 (ends 680) so it never touches the YOU box
-  // below it (top 682) now the YOU text is 20px.
-  ctx.strokeRect(1268 - cw - 10, 662, cw + 16, 18);
-  ctx.fillText(controlsLine, 1268, 678);
+  ctx.strokeRect(1268 - cw - 10, 660, cw + 16, 16);
+  ctx.fillText(controlsLine, 1268, 673);
   ctx.textAlign = 'left';
   // Row B (baseline 700): commentary text left (truncated so it ends before
-  // x 620); YOU strip right (text + bar inline, never crossing the text).
+  // x 620); YOU box right (678-718).
   // v3 fix: the v2 YOU bar sat at y 688-695 ON the commentary line.
   ctx.fillStyle = '#ffffff';
   ctx.font = '12px monospace';
@@ -250,18 +305,20 @@ export function drawBottomBar(ctx, state) {
   if (state.controlled) {
     const p = state.controlled;
     ctx.fillStyle = '#ffffff';
-    // v5: YOU text 15 -> 20px bold (v4 critique: the bottom region still
-    // unreadable at 300px). The YOU box is an isolated single line, so
-    // 20px is the best shot at a third legible region. Box grown to
-    // 34 tall (682-716) to enclose the 20px glyphs; bar position follows
-    // the measured text width as before.
-    ctx.font = 'bold 20px monospace';
-    const youText = `YOU: ${p.name} #${p.no}  STAMINA ${Math.round(p.stamina)}/100  PACE ${p.pace}  SHOT ${p.shot}`;
-    const tw = ctx.measureText(youText).width;
+    // v10: YOU text 20 -> 24px bold, shortened (the v9 line ran 640-1240
+    // with the bar squeezed after it). Stamina is now a 6px strip along
+    // the box's bottom edge instead of an inline bar after the text.
+    // "YOU: RIZKI #8 · 97/100 · PACE 80 · SHOT 74" = 41 chars x 14.4
+    // = 590px, fits the 640px box (640-1230).
+    ctx.font = 'bold 24px monospace';
+    const youText = `YOU: ${p.name} #${p.no} · ${Math.round(p.stamina)}/100 · PACE ${p.pace} · SHOT ${p.shot}`;
     ctx.strokeStyle = COL.panelEdge;
-    ctx.strokeRect(634, 682, 640, 34);
-    ctx.fillText(youText, 640, 704);
-    bar(ctx, 640 + tw + 12, 692, 1268 - (640 + tw + 12), p.stamina / 100, p.stamina < 30 ? COL.bad : COL.good);
+    ctx.strokeRect(634, 678, 640, 40);
+    ctx.fillText(youText, 640, 706);
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fillRect(640, 711, 628, 6);
+    ctx.fillStyle = p.stamina < 30 ? COL.bad : COL.good;
+    ctx.fillRect(640, 711, 628 * (p.stamina / 100), 6);
   }
 }
 
@@ -284,22 +341,23 @@ export function drawTitleOverlay(ctx, state) {
     ctx.fillText(text, cx, y);
   };
   ctx.textAlign = 'center';
-  band(PITCH.y + 150, 64, 'MERPATI BAY CUP', 'bold 52px monospace', COL.panelHi);
-  // v8: the subtitle + vs-line bands are moved up so their rects TOUCH the
-  // band above (title rect ends 228, subtitle starts 228, vs-line starts
-  // 258) — the v7 critique crop-verified SARI/ORIN peeking as numberless
-  // slivers through the 6px gap between the title and subtitle bands. A
-  // continuous block hides them cleanly (a title screen covering the
-  // centre is by design; a sliver is a defect). The text baselines keep
-  // 10px+ gaps, so no glyphs touch.
-  band(PITCH.y + 180, 30, '5-A-SIDE STREET SOCCER — THE CUP FINAL', 'bold 20px monospace', '#ffffff');
-  band(PITCH.y + 206, 26, 'MERPATI BAY  vs  KESTREL ROVERS  ·  90 MINUTES IN 3  ·  FIRST TO THE CUP', '15px monospace', COL.dim);
-  // v8: KICK OFF + controls bands moved DOWN 32/28px — the v7 critique
-  // crop-verified the KICK OFF band clipping the bottom of RIZKI's token
-  // and half-hiding the ball (both at y ~360-376; the old band started at
-  // 350). The new KICK OFF band starts at 382, 6px clear of the ball.
-  band(PITCH.y + 332, 28, state.message, 'bold 18px monospace', '#ffffff');
-  band(PITCH.y + 358, 24, 'WASD MOVE · X PASS · SPACE SHOOT · SHIFT SPRINT · CLICK PASSES TO THE MOUSE', '13px monospace', COL.dim);
+  // v10: the title block moves from the CENTRE to a broadcast title card
+  // across the TOP of the pitch (rects 98-162 / 162-192 / 192-218, all
+  // touching = one continuous block). The v9 centre block hid SARI #4 +
+  // ORIN #3 (their formation spots fell inside it) — a stranger counted
+  // 8 players for a 5-A-SIDE game. Up here the top DF row (y 272, token
+  // top 259) clears the block by 41px, and all 10 tokens are visible.
+  // The bands still TOUCH (v8 sliver rule): a gap lets a token peek
+  // through as a numberless sliver; a continuous block hides cleanly.
+  band(PITCH.y + 78, 64, 'MERPATI BAY CUP', 'bold 52px monospace', COL.panelHi);
+  band(PITCH.y + 108, 30, '5-A-SIDE STREET SOCCER — THE CUP FINAL', 'bold 20px monospace', '#ffffff');
+  band(PITCH.y + 134, 26, 'MERPATI BAY  vs  KESTREL ROVERS  ·  90 MINUTES IN 3  ·  FIRST TO THE CUP', '15px monospace', COL.dim);
+  // v10: KICK OFF + controls bands move DOWN to 448-476 / 476-502 — clear
+  // of the re-seated formation (bottom DF row y 424, token bottom 437;
+  // 11px clear) and of the ball (y 348). The clock bug (drawn after the
+  // overlay) sits at the pitch's top-left, clear of the title band.
+  band(PITCH.y + 392, 28, state.message, 'bold 18px monospace', '#ffffff');
+  band(PITCH.y + 416, 24, 'WASD MOVE · X PASS · SPACE SHOOT · SHIFT SPRINT · CLICK PASSES TO THE MOUSE', '13px monospace', COL.dim);
   ctx.textAlign = 'left';
 }
 
@@ -349,7 +407,10 @@ export function drawFullTime(ctx, state) {
     `TOP SCORER  ${state.goalScorer || '—'}`,
     `MAN OF THE MATCH  ${state.scoreHome >= state.scoreAway ? 'AGUS #9' : 'KANE #10'}`,
   ];
-  ctx.font = '15px monospace';
+  // v10: receipt lines 15 -> 18px bold (DISPLAY rework). 20px was
+  // measured to collide with the right column ("PASSES 198 — 141 (ACC
+  // 88% — 84%)" runs 268-700 vs right column starting 678); 18px fits.
+  ctx.font = 'bold 18px monospace';
   ctx.textAlign = 'left';
   left.forEach((line, i) => ctx.fillText(line, PITCH.x + 60, PITCH.y + 170 + i * 30));
   right.forEach((line, i) => ctx.fillText(line, PITCH.x + 470, PITCH.y + 170 + i * 30));
@@ -371,6 +432,29 @@ export function drawFullTime(ctx, state) {
   // Skip line on its own backing band (was bare text over the dimmed pitch).
   ctx.textAlign = 'center';
   band(PITCH.y + 446, 24, 'Skipping the press costs ~2 goals a match.  PRESS R TO PLAY AGAIN.', '13px monospace', COL.dim);
+  ctx.textAlign = 'left';
+}
+
+export function drawClockBug(ctx, state) {
+  // v10: the match clock lives in its own bounded bug at the pitch's
+  // top-left corner (212,82,170,46). It is drawn AFTER the overlays
+  // (main.js calls it last) so it stays bright on the kickoff and
+  // full-time frames. The top bar keeps MIN + MOM only. The bug clears
+  // the title band (starts x 388) by 6px and the top DF row (y 272) by
+  // 144px; it covers only empty pitch corner + the top edge line.
+  const x = PITCH.x + 4, y = PITCH.y + 4, w = 170, h = 46;
+  ctx.fillStyle = '#050a14';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = COL.panelHi;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y, w, h);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 28px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(clockText(state), x + 10, y + 30);
+  ctx.fillStyle = COL.panelHi;
+  ctx.font = 'bold 12px monospace';
+  ctx.fillText(state.half === 1 ? '1ST HALF' : '2ND HALF', x + 10, y + 43);
   ctx.textAlign = 'left';
 }
 

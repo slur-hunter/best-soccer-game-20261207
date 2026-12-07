@@ -46,8 +46,12 @@ export const HOME = {
   formation: '2-1-1',
   players: [
     { no: 1, name: 'DARMO', pos: 'GK', rating: 82, x: 0.06, y: 0.5, pace: 62, shot: 30, pass: 70 },
-    { no: 4, name: 'SARI', pos: 'DF', rating: 79, x: 0.28, y: 0.28, pace: 74, shot: 52, pass: 76 },
-    { no: 5, name: 'BAYU', pos: 'DF', rating: 81, x: 0.28, y: 0.72, pace: 71, shot: 48, pass: 78 },
+    // v10: DFs tuck in (0.28/0.72 -> 0.36/0.64) — the v9 title block hid
+    // SARI/ORIN at 0.28 under its bottom edge; the v10 title card sits at
+    // the TOP of the pitch, so the top DF row needs 40px+ clear of it.
+    // The 2-1-1 shape is unchanged (two defenders, one mid, one forward).
+    { no: 4, name: 'SARI', pos: 'DF', rating: 79, x: 0.28, y: 0.36, pace: 74, shot: 52, pass: 76 },
+    { no: 5, name: 'BAYU', pos: 'DF', rating: 81, x: 0.28, y: 0.64, pace: 71, shot: 48, pass: 78 },
     { no: 8, name: 'RIZKI', pos: 'MF', rating: 85, x: 0.52, y: 0.5, pace: 80, shot: 74, pass: 88 },
     { no: 9, name: 'AGUS', pos: 'FW', rating: 88, x: 0.74, y: 0.5, pace: 88, shot: 90, pass: 72 },
   ],
@@ -60,8 +64,8 @@ export const AWAY = {
   formation: '2-1-1',
   players: [
     { no: 1, name: 'VOLK', pos: 'GK', rating: 80, x: 0.94, y: 0.5, pace: 60, shot: 28, pass: 68 },
-    { no: 3, name: 'ORIN', pos: 'DF', rating: 77, x: 0.72, y: 0.28, pace: 73, shot: 50, pass: 74 },
-    { no: 6, name: 'MIRA', pos: 'DF', rating: 78, x: 0.72, y: 0.72, pace: 72, shot: 46, pass: 75 },
+    { no: 3, name: 'ORIN', pos: 'DF', rating: 77, x: 0.72, y: 0.36, pace: 73, shot: 50, pass: 74 },
+    { no: 6, name: 'MIRA', pos: 'DF', rating: 78, x: 0.72, y: 0.64, pace: 72, shot: 46, pass: 75 },
     { no: 7, name: 'JUNO', pos: 'MF', rating: 84, x: 0.42, y: 0.5, pace: 82, shot: 76, pass: 86 },
     { no: 10, name: 'KANE', pos: 'FW', rating: 87, x: 0.30, y: 0.5, pace: 87, shot: 89, pass: 70 },
   ],

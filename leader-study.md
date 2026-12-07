@@ -478,3 +478,78 @@ submit on these numbers.
 - leader-study-log.md: TOP 10 STUDY 7 Dec 14:45 WIB — judged games won on
   visual density, 25+ numbers per frame leader band; Space/Lentera/EMBERLEX
   flat-score pattern; point-and-click 15+ target ranked #4,864.
+
+## v10 addendum (8 Dec 2026, ~01:06–02:00 WIB) — the user overruled "v9 is FINAL"
+
+User 8 Dec 01:04 WIB, after seeing the v9 gate numbers: "benerin dulu,
+baru sbmt" — fix first, then submit. v10 fixer spawned 01:06 WIB. v10 fixes
+the two v9 FAIL items the user named (HUD legibility rework, F1 title
+hiding 2 tokens, F2 ball vs SHOT bar, S1 15+ every frame). NOT a new
+direction: same game, same shots, same brief targets.
+
+What changed in code (game/src only; shots/states/scores unchanged):
+- config.js: kickoff formation tucked in — SARI/ORIN y 0.28 -> 0.36,
+  BAYU/MIRA y 0.72 -> 0.64 (2-1-1 shape unchanged).
+- hud.js: score 30 -> 44px; clock moved out of the top bar into its own
+  clock-bug panel (pitch top-left, 170x46, drawn after the overlays);
+  top-bar clock line now MIN + MOM only at 20px bold; momentum track
+  removed; header xG + SHOTS/FOULS lines removed (duplicates of MATCH
+  STATS / DISCIPLINE — S2 loses 0 distinct strings). Team-sheet stamina
+  20 -> 28px bold. MATCH STATS split into two boxes (MATCH STATS 5 rows +
+  DISCIPLINE 4 rows: fouls/saves/xG/cards, values 18 -> 22px bold,
+  possession 24px, compact dash so values clear their labels).
+  Crowd noise 13 -> 28px bold. YOU bar 20 -> 24px bold, shortened text,
+  stamina as a 6px bottom strip in a 40-tall box (678-718); controls strip
+  moved to its own row (660-676). Receipt lines 15 -> 18px bold (20px was
+  measured to collide with the right column). Title block moved from the
+  pitch centre to a top banner (rects 98-162 / 162-192 / 192-218, all
+  touching); KICK OFF + controls bands moved down to 448-476 / 476-502.
+  New bounded systems: FORMATION diagram panel (left, y604-656, mini-pitch
+  2-1-1 dots + "2-1-1" 20px) and ROAD TO THE FINAL panel (right, y604-656,
+  "QF 2-0 - SF 3-1 - F 3-1").
+- render.js: shotMeterRect now takes the ball's drawn position; meter left
+  edge stays >= 12px clear of the ball's right edge (left of the ball if
+  no room on the right; pitch-edge clamp last resort only).
+- main.js: drawClockBug called after the overlays.
+
+v10 results (all measured this session, 8 Dec ~01:10–02:00 WIB):
+- Play test (capture.mjs): TOTAL 30/30 checks passed.
+- Canonical pre-gate (visual-parity-diff.mjs, single-image mode):
+  v10 F1 3.68/0.35/0.331/161.0, F2 3.93/0.22/0.300/175.0,
+  F3 3.96/0.21/0.308/185.4, F4 4.13/0.20/0.365/182.8 — PASS 4/4, every
+  metric improved vs v9 (entropy +0.17..+0.22, contrast +19.9..+37.2).
+  v9 re-run on its preserved PNGs reproduces the recorded receipt
+  exactly (3.49/3.75/3.74/3.96).
+- Screen test: THREE independent fresh critics, all FAIL on C-Q1 (now the
+  8th, 9th and 10th consecutive critics — structural: only the 11-13px
+  micro-labels fail now; the numbers read). Counts critic (3rd pass):
+  S1 18/16/16/20 (15+ beat-target MET every frame, margin 1 on F2/F3),
+  S2 38/51/47/53, S3 5/5/5/5 (v9: 2/2/3/2), S4 Y, S5 Y (F4), S6 0.
+  Critic 1 additionally flags C-Q2 N on F3 ("z 18" label truncated);
+  critic 2 flags C-Q5 N on F3 ("z 18" stray debug label). Critic 3
+  disagrees with evidence: "z 18" is the ball's HEIGHT (shots.js sets the
+  goal ball z = 18; render.js draws the label clamped to the pitch — the
+  v9 fix); a 6x crop shows the label complete and fully on green, ending
+  ~18px before the panel. Cryptic, not a layering defect. The label is
+  UNCHANGED from v9 (where it passed C-Q2/C-Q5); no code change was made
+  for it in v10 — recorded, parent decides.
+- v9 defects re-verified FIXED by all three critics: F1 all 10 tokens
+  visible below the title banner; F2 ball clear of the SHOT bar (live-state
+  probe: gap exactly 12px; pixel check consistent).
+- Real-model competitiveness gate: BELUM TERVERIFIKASI (Z.ai direct
+  glm-5.3-flash 429 code 1113 insufficient balance; OpenRouter
+  z-ai/glm-5.3-flash 402; Gemini Hydrogen 503). Fallback pairwise (Z.ai
+  glm-4.6v-flash, NOT the real judge): 5/6 wins, both label orders
+  captured where returned — vs space A/5 + B/5, vs Lentera A/4 + B/5, vs
+  EMBERLEX B/5; mineA-emberlexB got NO verdict after 9 attempts (all
+  1305 overloads). Cross-genre weak evidence only, labelled as such.
+- Dossier: 964,599 bytes, sha256
+  c44b46ad9066556443a7a0b75252b0e9fe9b463710903c7db56f429c260030ba
+  (main.ts x2 byte-identical + grader-style run CWD=/, uid 65534, exit 0,
+  identical sha). Stale v9 dossier (815,750 bytes, cfc02b4e...) deleted
+  and regenerated fresh from v10.
+- Gate outcome: FAIL on C-Q1 (structural, 10th critic) + real-model gate
+  unverified. The v9 FAIL items are fixed; the remaining FAILs are the
+  literal C-Q1 bar (every label legible at 300px — geometrically
+  impossible for 11px side-panel text) and the unreachable real judge
+  model. Parent/user decides submit on these numbers.

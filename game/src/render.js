@@ -171,13 +171,21 @@ function drawPlayer(ctx, p, state, t, pos) {
 // layout (which treats it as an obstacle) and the draw (below). The meter
 // sits to the RIGHT of the carrier, clamped to the pitch edge. The bar +
 // text chip together span 32px tall (16 bar + 2 gap + 14 chip).
-function shotMeterRect(state, drawPos) {
+// v10: the BALL is an obstacle too — the meter's left edge stays >= 12px
+// clear of the ball's right edge (v9: the ball touched the bar's left
+// edge). If no room on the right, the meter goes LEFT of the ball (12px
+// clear of its left edge); the pitch-edge clamp is the last resort only
+// (unreachable in practice: left placement needs ball x > 977, the clamp
+// needs ball x < 303).
+function shotMeterRect(state, drawPos, ballDraw) {
   if (!state.shotCharging) return null;
   const carrier = state.players.find((p) => p.hasBall);
   if (!carrier) return null;
   const w = 70;
   const cpos = drawPos.get(carrier);
-  const bx = Math.min(cpos.x + 26, PITCH.x + PITCH.w - w - 5);
+  let bx = Math.max(cpos.x + 26, ballDraw.x + 8 + 12);
+  if (bx + w > PITCH.x + PITCH.w - 5) bx = ballDraw.x - 20 - w;
+  bx = Math.max(PITCH.x + 5, Math.min(bx, PITCH.x + PITCH.w - w - 5));
   const by = cpos.y - 8;
   return { x: bx, y: by, w, h: 32 };
 }
@@ -470,7 +478,7 @@ export function drawScene(ctx, state, t) {
   // come from layoutTags (proximity layout), one rect per player.
   // v9: the shot-power meter (drawn after the tags, on top) is passed in
   // as an obstacle, so no tag lands under it (v8: it covered RIZKI's "R").
-  const meterRect = shotMeterRect(state, drawPos);
+  const meterRect = shotMeterRect(state, drawPos, ballDraw);
   const tagRects = layoutTags(ctx, state, drawPos, meterRect ? [meterRect] : []);
   for (const p of state.players) drawTagLeader(ctx, p, state, drawPos.get(p), tagRects.get(p));
   for (const p of state.players) drawPlayerTag(ctx, p, state, drawPos.get(p), tagRects.get(p));
